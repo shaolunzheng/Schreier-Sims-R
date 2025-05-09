@@ -7,13 +7,14 @@ output: html_document
 
 ```{r generators}
 
-rubiks <- list(
+# 3x3 cube generators
+rubiks_3x3 <- list(
     c("R")
   , c("L")
   , c("U")
   , c("D")
   , c("F")
-  # , c("B")
+  , c("B")
 )
 
 H <- list(
@@ -37,23 +38,42 @@ RUp <- list(
     c("R","U'")
 )
 
+# highest order element in 3x3
 highest_order <- list(
     c("R","U","U","D'","B","D'")
 )
 
+circle <- list(
+    c("R","U","L","D")
+)
+
+# only for 3x3
 corner_twist <- c(35,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,1,22,23,24,
             25,26,27,28,29,30,31,32,33,34,21,36,37,38,39,40,41,42,43,44,45,46,47,48)
 
 ```
 
+```{r solving order}
+
+# "normal" solving order for 3x3
+normal_3x3 <- c(26,28,30,32,25,27,29,31,4,8,12,16,17,19,21,18,20,22,
+                   1,2,3,5,6,7,9,10,11,13,14,15,23,24,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48)
+
+```
+
 ```{r setup, echo=FALSE}
 source("functions.R")
+
+# choose cube
 turns <- initialize_turns_3x3()
+
 n <- length(turns[[1]])
 
-# Initialize generating set A by using letters R,R',L,L',...
-A_alg <- rubiks
+# choose generating set
+A_alg <- rubiks_3x3
 
+# order in which elements should be stabilized
+solving_order <- normal_3x3
 
 # print message
 formatted_moves <- sapply(A_alg, function(x) paste0("(", paste(x, collapse = " "), ")"))
@@ -81,7 +101,9 @@ A_filtered <- sims_filter(A)
 order_list <- list()
 generating_list <- vector("list")
 schreiers_vector_list <- vector("list")
-k <- 1
+
+i <- 1
+k <- solving_order[i]
 
 A_temp = A_filtered
 
@@ -99,7 +121,8 @@ while(length(A_temp)>0) {
   B <- generating_set(A_temp, U, U_non_null, k)
   A_temp <- sims_filter(B)
   
-  k <- k+1
+  i <- i+1
+  k <- solving_order[i]
 }
 
 ```
@@ -117,33 +140,41 @@ print(paste("The group order is:", order))
 ```{r check whether element is in subgroup, echo=FALSE}
 # Insert move that should be checked
 
- # move <- c("B")
- # g <- convert_move(move)
+# move <- c("B")
+# g <- convert_move(move)
 
- g <- corner_twist
+g <- corner_twist
 
 contained <- TRUE
-k <- 1
+i <- 1
+k <- solving_order[i]
 h <- g
 
-while (k <= length(schreiers_vector_list)) {
-  orbit_set <- schreiers_vector_list[[k]]
+solving_alg_list_reversed <- list()
+
+while (i <= length(schreiers_vector_list)) {
+  orbit_set <- schreiers_vector_list[[i]]
   m <- h[k]
   if (is.null(orbit_set[[m]])) {
     contained <- FALSE
     break
   } else {
     h <- concat_moves(c(list(h),list(inverse(orbit_set[[m]]))))
+    if (!isTRUE(all.equal(orbit_set[[m]], c(1:n)))) {
+      solving_alg_list_reversed[length(solving_alg_list_reversed)+1] <- orbit_set[m]
+    }
   }
-  k <- k+1
+  i <- i+1
+  k <- solving_order[i]
 }
-if (!identical(h, convert_move("E"))) {
+if (!isTRUE(all.equal(h, c(1:n)))) {
   contained <- FALSE
 }
 
 # print message
 if (contained) {
   message <- paste("The move is contained in the subgroup.")
+  solving_alg_list <- rev(solving_alg_list_reversed)
 } else {
   message <- paste("The move is not contained in the subgroup.")
 }

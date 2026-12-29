@@ -130,7 +130,7 @@ while(length(A_temp)>0) {
 
 ```{r compute order, echo=FALSE}
 library(gmp)
-order = Reduce(function(x, y) mul.bigz(x, y), order_list)
+order = Reduce(function(x, y) mul.bigz(x, y), order_list, as.bigz(1))
 
 # print message
 print(paste("The group order is:", order))

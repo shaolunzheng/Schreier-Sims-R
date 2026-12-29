@@ -73,7 +73,8 @@ n <- length(turns[[1]])
 A_alg <- rubiks_3x3
 
 # order in which elements should be stabilized
-solving_order <- normal_3x3
+# stickers missing from the chosen order are appended (needed e.g. for 4x4)
+solving_order <- union(normal_3x3, 1:n)
 
 # print message
 formatted_moves <- sapply(A_alg, function(x) paste0("(", paste(x, collapse = " "), ")"))

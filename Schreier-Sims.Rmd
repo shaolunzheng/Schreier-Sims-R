@@ -61,7 +61,7 @@ normal_3x3 <- c(26,28,30,32,25,27,29,31,4,8,12,16,17,19,21,18,20,22,
 
 ```
 
-```{r setup, echo=FALSE}
+```{r choose cube and generators, echo=FALSE}
 source("functions.R")
 
 # choose cube
